@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="PyMaster Arena — a challenging Python MCQ quiz competition system with levels, lifelines, leaderboard, analytics and PDF reports." />
+  <title>PyMaster Arena — Python Quiz Competition</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand" data-nav="home">
+      <span class="brand-logo">🐍</span>
+      <div class="brand-text">
+        <strong>PyMaster Arena</strong>
+        <small>Python Quiz Competition</small>
+      </div>
+    </div>
+
+    <nav class="nav-links" id="navLinks">
+      <button class="nav-btn active" data-nav="home">🏠 Home</button>
+      <button class="nav-btn" data-nav="setup">🎮 Play</button>
+      <button class="nav-btn" data-nav="leaderboard">🏆 Leaderboard</button>
+      <button class="nav-btn" data-nav="stats">📊 Stats</button>
+      <button class="nav-btn" data-nav="bookmarks">🔖 Saved</button>
+      <button class="nav-btn" data-nav="about">ℹ️ About</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="level-chip" id="levelChip" title="Your level" data-nav="stats">Lv 1</span>
+      <button class="icon-btn" id="soundToggle" title="Toggle sound">🔊</button>
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+      <button class="icon-btn menu-toggle" id="menuToggle" title="Menu">☰</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="hero-badge">⚡ 50 Hand-picked Brain-Benders</div>
+        <h1 class="hero-title">Master <span class="grad-text">Python</span><br />the Hard Way.</h1>
+        <p class="hero-sub">
+          Test yourself against 50 of the most challenging Python multiple-choice
+          questions ever assembled — gotchas, edge cases, and interview traps.
+          Pick a mode, survive the timer, climb the leaderboard, and export a
+          full PDF report of your performance.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-lg" data-nav="setup">🚀 Start Competing</button>
+          <button class="btn btn-ghost btn-lg" data-nav="about">How it works</button>
+        </div>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="hstat"><strong id="hsGames">0</strong><span>Games Played</span></div>
+          <div class="hstat"><strong id="hsBest">0</strong><span>Best Score</span></div>
+          <div class="hstat"><strong id="hsAccuracy">0%</strong><span>Avg Accuracy</span></div>
+          <div class="hstat"><strong>50</strong><span>Total Questions</span></div>
+        </div>
+      </div>
+
+      <div class="home-rows">
+        <div class="panel xp-panel">
+          <div class="xp-head">
+            <span class="xp-level">Level <b id="xpLevel">1</b></span>
+            <span class="muted small" id="xpText">0 / 100 XP</span>
+          </div>
+          <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+          <p class="muted small">Earn XP from every point you score. Level up to climb the ranks and unlock bragging rights.</p>
+        </div>
+
+        <div class="panel daily-panel" id="dailyPanel">
+          <div class="daily-head">
+            <span class="daily-icon">📅</span>
+            <div>
+              <strong>Daily Challenge</strong>
+              <small class="muted" id="dailyStatus">10 fixed questions · resets every day</small>
+            </div>
+          </div>
+          <button class="btn btn-accent" id="dailyBtn">Play Today's Set</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">✨ Everything packed inside</h2>
+      <div class="feature-grid">
+        <div class="feature-card"><span class="fi">🎮</span><h3>4 Game Modes</h3><p>Practice, Timed Challenge, Survival, and full Exam mode.</p></div>
+        <div class="feature-card"><span class="fi">📅</span><h3>Daily Challenge</h3><p>A fixed 10-question set that's the same for everyone each day.</p></div>
+        <div class="feature-card"><span class="fi">⭐</span><h3>XP & Levels</h3><p>Gain XP every match and level up your profile over time.</p></div>
+        <div class="feature-card"><span class="fi">🎚️</span><h3>Difficulty & Topics</h3><p>Filter by level and pick the exact categories you want.</p></div>
+        <div class="feature-card"><span class="fi">💡</span><h3>Lifelines</h3><p>50:50, Hint reveal, and Skip — limited, so use them wisely.</p></div>
+        <div class="feature-card"><span class="fi">🔥</span><h3>Streaks & Combos</h3><p>Chain correct answers for bonus multipliers and badges.</p></div>
+        <div class="feature-card"><span class="fi">⏱️</span><h3>Timer + Pause</h3><p>Beat the clock, with a pause button when you need a break.</p></div>
+        <div class="feature-card"><span class="fi">🔖</span><h3>Bookmarks</h3><p>Save tricky questions and practice just those later.</p></div>
+        <div class="feature-card"><span class="fi">🏆</span><h3>Leaderboard</h3><p>Local high-score table that remembers your best runs.</p></div>
+        <div class="feature-card"><span class="fi">📊</span><h3>Analytics</h3><p>Category mastery, accuracy trends and personal records.</p></div>
+        <div class="feature-card"><span class="fi">🏅</span><h3>Achievements</h3><p>Unlock and collect badges across all your matches.</p></div>
+        <div class="feature-card"><span class="fi">🎨</span><h3>Syntax Highlighting</h3><p>Code snippets are colour-highlighted like a real editor.</p></div>
+        <div class="feature-card"><span class="fi">📄</span><h3>PDF Report</h3><p>Export a polished result summary with every answer reviewed.</p></div>
+        <div class="feature-card"><span class="fi">🔗</span><h3>Share</h3><p>Share your score card via native share or clipboard.</p></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-setup">
+      <h2 class="section-title">🎮 Configure Your Match</h2>
+
+      <div class="setup-grid">
+        <div class="setup-block">
+          <h3>1. Choose a Mode</h3>
+          <div class="option-row" id="modeOptions">
+            <button class="opt-card selected" data-mode="practice">
+              <span class="oc-icon">📘</span><strong>Practice</strong>
+              <small>No pressure. Instant feedback, no timer.</small>
+            </button>
+            <button class="opt-card" data-mode="timed">
+              <span class="oc-icon">⏱️</span><strong>Timed Challenge</strong>
+              <small>Race the clock. Speed = bonus points.</small>
+            </button>
+            <button class="opt-card" data-mode="survival">
+              <span class="oc-icon">❤️</span><strong>Survival</strong>
+              <small>3 lives. One wrong too many and it's over.</small>
+            </button>
+            <button class="opt-card" data-mode="exam">
+              <span class="oc-icon">🎓</span><strong>Exam</strong>
+              <small>All timed, no lifelines, results at the end.</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <h3>2. Difficulty</h3>
+          <div class="option-row" id="diffOptions">
+            <button class="pill selected" data-diff="all">All</button>
+            <button class="pill" data-diff="medium">Medium</button>
+            <button class="pill" data-diff="hard">Hard</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <h3>3. Topics <small class="muted">(leave All for everything)</small></h3>
+          <div class="option-row" id="catOptions"></div>
+        </div>
+
+        <div class="setup-block">
+          <h3>4. Number of Questions</h3>
+          <div class="option-row" id="countOptions">
+            <button class="pill" data-count="10">10</button>
+            <button class="pill selected" data-count="20">20</button>
+            <button class="pill" data-count="30">30</button>
+            <button class="pill" data-count="50">Max</button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <h3>5. Seconds Per Question <small class="muted">(timed / exam / survival)</small></h3>
+          <div class="slider-wrap">
+            <input type="range" id="timeSlider" min="10" max="60" step="5" value="30" />
+            <output id="timeOut">30s</output>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <h3>6. Your Name</h3>
+          <input type="text" id="playerName" class="text-input" placeholder="Enter name for the leaderboard…" maxlength="20" />
+        </div>
+      </div>
+
+      <div class="setup-summary" id="setupSummary"></div>
+
+      <div class="center">
+        <button class="btn btn-primary btn-lg" id="startBtn">▶ Launch Quiz</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-quiz">
+      <div class="quiz-hud">
+        <div class="hud-left">
+          <span class="hud-chip" id="hudQNum">Q 1/20</span>
+          <span class="hud-chip cat" id="hudCat">Category</span>
+          <span class="hud-chip diff" id="hudDiff">hard</span>
+        </div>
+        <div class="hud-right">
+          <button class="hud-chip btn-chip" id="bookmarkBtn" title="Save question (B)">🔖</button>
+          <button class="hud-chip btn-chip" id="pauseBtn" title="Pause (P)">⏸</button>
+          <span class="hud-chip lives" id="hudLives" hidden>❤️❤️❤️</span>
+          <span class="hud-chip streak" id="hudStreak">🔥 0</span>
+          <span class="hud-chip score" id="hudScore">⭐ 0</span>
+        </div>
+      </div>
+
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div class="quiz-body">
+        <div class="timer-ring" id="timerRing" hidden>
+          <svg viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" />
+          </svg>
+          <span class="timer-text" id="timerText">30</span>
+        </div>
+
+        <div class="question-card">
+          <div class="q-meta">
+            <span class="q-points" id="qPoints">+20 pts</span>
+          </div>
+          <h2 class="q-text" id="qText">Question goes here</h2>
+          <pre class="q-code" id="qCode" hidden><code></code></pre>
+
+          <div class="answers" id="answersWrap"></div>
+
+          <div class="hint-box" id="hintBox" hidden></div>
+        </div>
+      </div>
+
+      <div class="quiz-footer">
+        <div class="lifelines" id="lifelines">
+          <button class="ll-btn" id="ll5050" title="Remove two wrong answers">✂️ 50:50 <b id="ll5050n">2</b></button>
+          <button class="ll-btn" id="llHint" title="Reveal a hint">💡 Hint <b id="llHintn">2</b></button>
+          <button class="ll-btn" id="llSkip" title="Skip this question">⏭️ Skip <b id="llSkipn">2</b></button>
+        </div>
+        <div class="footer-actions">
+          <button class="btn btn-danger btn-sm" id="quitBtn">✖ Quit</button>
+          <button class="btn btn-primary" id="nextBtn" disabled>Next ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-result">
+      <div class="result-hero">
+        <div class="result-grade" id="resultGrade">A+</div>
+        <h2 id="resultHeadline">Outstanding!</h2>
+        <p id="resultSub" class="muted">Here's how the match went.</p>
+        <p id="resultXp" class="xp-gain"></p>
+      </div>
+
+      <div class="result-stats" id="resultStats"></div>
+
+      <div class="result-charts">
+        <div class="rc-card">
+          <h3>🎯 Accuracy</h3>
+          <div class="donut" id="accDonut"><span id="accDonutLabel">0%</span></div>
+        </div>
+        <div class="rc-card">
+          <h3>📚 By Category</h3>
+          <div class="cat-bars" id="catBars"></div>
+        </div>
+        <div class="rc-card">
+          <h3>🏅 This Match</h3>
+          <div class="badges" id="badgeWrap"></div>
+        </div>
+      </div>
+
+      <div class="center result-actions">
+        <button class="btn btn-primary" id="reviewBtn">🔍 Review Answers</button>
+        <button class="btn btn-accent" id="pdfBtn">📄 Export PDF</button>
+        <button class="btn btn-ghost" id="shareBtn">🔗 Share</button>
+        <button class="btn btn-ghost" id="replayBtn">🔁 Play Again</button>
+        <button class="btn btn-ghost" data-nav="leaderboard">🏆 Leaderboard</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-review">
+      <h2 class="section-title">🔍 Answer Review</h2>
+      <div class="review-filter">
+        <button class="pill selected" data-rf="all">All</button>
+        <button class="pill" data-rf="wrong">❌ Wrong</button>
+        <button class="pill" data-rf="right">✅ Correct</button>
+      </div>
+      <div id="reviewList" class="review-list"></div>
+      <div class="center">
+        <button class="btn btn-ghost" id="backToResult">⬅ Back to Results</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-bookmarks">
+      <h2 class="section-title">🔖 Saved Questions</h2>
+      <p class="muted center">Questions you flagged during a match. Revisit the explanations or drill just these.</p>
+      <div class="center" id="bmActions"></div>
+      <div id="bookmarkList" class="review-list"></div>
+    </section>
+
+    <section class="screen" id="screen-leaderboard">
+      <h2 class="section-title">🏆 Leaderboard</h2>
+      <p class="muted center">Your top runs, stored locally on this device.</p>
+      <div class="table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr><th>#</th><th>Player</th><th>Score</th><th>Accuracy</th><th>Mode</th><th>Date</th></tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+      <div class="center">
+        <button class="btn btn-danger btn-sm" id="clearLbBtn">🗑️ Clear Leaderboard</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-stats">
+      <h2 class="section-title">📊 Your Statistics</h2>
+      <div class="stats-grid" id="statsGrid"></div>
+      <h3 class="section-title sub">📚 Mastery by Category</h3>
+      <div class="cat-bars big" id="masteryBars"></div>
+      <h3 class="section-title sub">🏅 Achievements</h3>
+      <div class="badges" id="achievementGallery"></div>
+      <div class="center">
+        <button class="btn btn-danger btn-sm" id="resetStatsBtn">🗑️ Reset All Data</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-about">
+      <h2 class="section-title">ℹ️ How It Works</h2>
+      <div class="about-grid">
+        <div class="about-card"><h3>🎮 Modes</h3><p><b>Practice</b> gives instant feedback with no timer. <b>Timed</b> rewards speed. <b>Survival</b> gives you 3 lives. <b>Exam</b> reveals results only at the end.</p></div>
+        <div class="about-card"><h3>📅 Daily Challenge</h3><p>A fixed set of 10 questions seeded from the date — identical for everyone that day. Come back tomorrow for a new one.</p></div>
+        <div class="about-card"><h3>⭐ XP & Levels</h3><p>Every point you score becomes XP. Fill the bar to level up. Your level shows in the top bar and grows forever.</p></div>
+        <div class="about-card"><h3>💡 Lifelines</h3><p><b>50:50</b> removes two wrong options. <b>Hint</b> reveals a nudge. <b>Skip</b> jumps ahead. Each is limited per match.</p></div>
+        <div class="about-card"><h3>🔖 Bookmarks</h3><p>Hit the bookmark in a match to save a question, then practice only your saved set from the Saved tab.</p></div>
+        <div class="about-card"><h3>⌨️ Controls</h3><p>Press <kbd>1</kbd>–<kbd>4</kbd> to answer, <kbd>Enter</kbd> for next, <kbd>H</kbd> for hint, <kbd>B</kbd> to bookmark, <kbd>P</kbd> to pause.</p></div>
+        <div class="about-card"><h3>📄 Reports & Share</h3><p>Export a full PDF report or share a quick score card after any match.</p></div>
+        <div class="about-card"><h3>🔒 Privacy</h3><p>All data stays in your browser via localStorage. Nothing is uploaded anywhere.</p></div>
+      </div>
+      <div class="center">
+        <button class="btn btn-primary btn-lg" data-nav="setup">🚀 Let's Play</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="pause-overlay" id="pauseOverlay" hidden>
+    <div class="pause-box">
+      <h2>⏸ Paused</h2>
+      <p class="muted">Take a breather. The timer is frozen.</p>
+      <div class="modal-actions center">
+        <button class="btn btn-primary btn-lg" id="resumeBtn">▶ Resume</button>
+        <button class="btn btn-ghost" id="pauseQuitBtn">Quit Match</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal">
+      <h3 id="modalTitle">Title</h3>
+      <p id="modalBody">Body</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>🐍 <b>PyMaster Arena</b> — built with vanilla HTML, CSS & JavaScript. Data stored locally. © 2026</p>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
